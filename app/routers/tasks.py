@@ -1,7 +1,8 @@
+import asyncio
 import time
 from fastapi import APIRouter, HTTPException, BackgroundTasks
 from app.storage import create_task, get_task
-from app.tasks import long_running_task
+from app.tasks import long_running_task, sync_cpu_bound
 
 router = APIRouter()
 
@@ -30,10 +31,10 @@ async def get_task_status(task_id: str):
         raise HTTPException(status_code=404, detail="Task not found")
     return task
 
+@tasks_subrouter.post("/compute")
+async def compute_sync(data: dict):
+    result = await asyncio.to_thread(sync_cpu_bound, data)
+    return result
+
 router.include_router(notify_router)
 router.include_router(tasks_subrouter)
-
-@router.post("/email")
-async def notify_email(email: str, message: str, background_tasks: BackgroundTasks):
-    background_tasks.add_task(send_email, email, message)
-    return {"status": "email will be sent in background"}

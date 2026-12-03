@@ -3,6 +3,12 @@ import time
 from fastapi import APIRouter, HTTPException, BackgroundTasks
 from app.storage import create_task, get_task
 from app.tasks import long_running_task, sync_cpu_bound, task_queue
+from typing import Optional
+from pydantic import BaseModel, AnyHttpUrl
+
+class ProcessRequest(BaseModel):
+    name: str = "unknown"
+    callback_url: Optional[str] = None
 
 router = APIRouter()
 
@@ -19,9 +25,9 @@ async def notify_email(email: str, message: str, background_tasks: BackgroundTas
     return {"status": "email will be sent in background"}
 
 @tasks_subrouter.post("/process")
-async def start_processing(input_data: dict):
+async def start_processing(input_data: ProcessRequest):
     task_id = create_task()
-    await task_queue.put((task_id, input_data))
+    await task_queue.put((task_id, input_data.model_dump()))
     return {"task_id": task_id, "queue_size": task_queue.qsize()}
 
 @tasks_subrouter.get("/{task_id}")

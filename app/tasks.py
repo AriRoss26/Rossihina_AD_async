@@ -1,6 +1,11 @@
 import asyncio
 from app.storage import update_task
+import time
 
+def sync_cpu_bound(data: dict) -> dict:
+    # Имитация вычислений, занимающих несколько секунд
+    time.sleep(3)  # блокирующий вызов
+    return {"computed": data.get("value", 0) * 2}
 
 async def long_running_task(task_id: str, input_data: dict):
     try:

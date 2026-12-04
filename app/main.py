@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.config import settings
 from app.routers import tasks_router, websocket_router
+from app.storage import redis_client
 from app.tasks import task_worker
 
 @asynccontextmanager
@@ -14,6 +15,7 @@ async def lifespan(app: FastAPI):
         await worker_task
     except asyncio.CancelledError:
         pass
+    await redis_client.aclose()
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
 

@@ -29,14 +29,14 @@ async def notify_email(email: str, message: str, background_tasks: BackgroundTas
 
 @tasks_subrouter.post("/process")
 async def start_processing(input_data: ProcessRequest):
-    task_id = create_task()
+    task_id = await create_task()
     await task_queue.put((task_id, input_data.model_dump()))
     logger.info(f"Task {task_id} added to queue (queue_size={task_queue.qsize()})")
     return {"task_id": task_id, "queue_size": task_queue.qsize()}
 
 @tasks_subrouter.get("/{task_id}")
 async def get_task_status(task_id: str):
-    task = get_task(task_id)
+    task = await get_task(task_id)
     if not task:
         logger.warning(f"Task {task_id} not found")
         raise HTTPException(status_code=404, detail="Task not found")
